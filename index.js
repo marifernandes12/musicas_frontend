@@ -3,30 +3,43 @@ const urlBackend = "http://localhost:3000";
 const listaMusicas = document.getElementById("listaMusicas");
 
 async function buscarMusicas() {
-    const resposta = await fetch(urlBackend);
+    try {
+        const resposta = await fetch(urlBackend);
 
-    const musicas = await resposta.json();
+        if (!resposta.ok) {
+            throw new Error("Erro ao buscar músicas");
+        }
 
-    musicas.forEach((musica) => {
-        listaMusicas.innerHTML += `
-            <div class="musica">
-                <h2>${musica.titulo}</h2>
+        const musicas = await resposta.json();
 
-                <p class="artista">${musica.artista}</p>
+       
+        listaMusicas.innerHTML = "";
 
-                <p class="detalhes">
-                    Gênero: ${musica.genero} |
-                    Ano: ${musica.ano} |
-                    Duração: ${musica.duracao}
-                </p>
+        musicas.forEach((musica) => {
+            listaMusicas.innerHTML += `
+                <div class="musica">
+                    <h2>${musica.titulo}</h2>
 
-                <div class="acoes">
-                    <a href="editar.html?id=${musica.id}" class="editar">Editar</a>
-                    <button class="apagar">Apagar</button>
+                    <p class="artista">${musica.artista}</p>
+
+                    <p class="detalhes">
+                        Gênero: ${musica.genero} |
+                        Ano: ${musica.ano} |
+                        Duração: ${musica.duracao}
+                    </p>
+
+                    <div class="acoes">
+                        <a href="editar.html?id=${musica.id}" class="editar">Editar</a>
+                        <button class="apagar">Apagar</button>
+                    </div>
                 </div>
-            </div>
-        `;
-    });
+            `;
+        });
+
+    } catch (error) {
+        console.log(error);
+        alert("Não foi possível carregar as músicas.");
+    }
 }
 
 buscarMusicas();
