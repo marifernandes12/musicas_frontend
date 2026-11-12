@@ -16,6 +16,10 @@ const botaoSalvar = document.getElementById("botaoSalvar");
 // Busca a música selecionada
 async function buscarMusica() {
     try {
+        if (!id) {
+            throw new Error("ID da música não encontrado na URL.");
+        }
+
         const resposta = await fetch(`${urlBackend}/${id}`);
 
         if (!resposta.ok) {
@@ -32,6 +36,7 @@ async function buscarMusica() {
 
     } catch (erro) {
         alert(erro.message);
+        console.error(erro);
     }
 }
 
@@ -54,8 +59,12 @@ async function salvarAlteracoes() {
             body: JSON.stringify(musicaAtualizada)
         });
 
+        const resultado = await resposta.json();
+
         if (!resposta.ok) {
-            throw new Error("Não foi possível atualizar a música.");
+            throw new Error(
+                resultado.erro || "Não foi possível atualizar a música."
+            );
         }
 
         alert("Música atualizada com sucesso!");
@@ -63,9 +72,12 @@ async function salvarAlteracoes() {
 
     } catch (erro) {
         alert(erro.message);
+        console.error("Erro ao atualizar:", erro);
     }
 }
 
+// Eventos
 botaoSalvar.addEventListener("click", salvarAlteracoes);
 
+// Inicia a busca
 buscarMusica();
