@@ -1,11 +1,9 @@
 
 const urlBackend = "http://localhost:3000";
 
-// Pega o ID da música pela URL
 const parametros = new URLSearchParams(window.location.search);
 const id = parametros.get("id");
 
-// Campos do formulário
 const titulo = document.getElementById("titulo");
 const artista = document.getElementById("artista");
 const genero = document.getElementById("genero");
@@ -13,14 +11,9 @@ const ano = document.getElementById("ano");
 const duracao = document.getElementById("duracao");
 const botaoSalvar = document.getElementById("botaoSalvar");
 
-// Busca a música selecionada
 async function buscarMusica() {
     try {
-        if (!id) {
-            throw new Error("ID da música não encontrado na URL.");
-        }
-
-        const resposta = await fetch(`${urlBackend}/${id}`);
+        const resposta = await fetch(`${urlBackend}/musica/${id}`);
 
         if (!resposta.ok) {
             throw new Error("Não foi possível buscar a música.");
@@ -35,12 +28,11 @@ async function buscarMusica() {
         duracao.value = musica.duracao;
 
     } catch (erro) {
+        console.log(erro);
         alert(erro.message);
-        console.error(erro);
     }
 }
 
-// Salva as alterações
 async function salvarAlteracoes() {
     const musicaAtualizada = {
         titulo: titulo.value,
@@ -51,7 +43,7 @@ async function salvarAlteracoes() {
     };
 
     try {
-        const resposta = await fetch(`${urlBackend}/${id}`, {
+        const resposta = await fetch(`${urlBackend}/editar/${id}`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json"
@@ -67,17 +59,15 @@ async function salvarAlteracoes() {
             );
         }
 
-        alert("Música atualizada com sucesso!");
+        alert(resultado.mensagem);
         window.location.href = "index.html";
 
     } catch (erro) {
+        console.log(erro);
         alert(erro.message);
-        console.error("Erro ao atualizar:", erro);
     }
 }
 
-// Eventos
 botaoSalvar.addEventListener("click", salvarAlteracoes);
 
-// Inicia a busca
 buscarMusica();
